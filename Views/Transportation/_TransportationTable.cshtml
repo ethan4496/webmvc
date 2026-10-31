@@ -90,9 +90,8 @@
                                 <td class="text-center">@FormatDate.FormatNullDate(Model[i].DateArrivedAtVNWarehouse)</td>
                                 <td class="text-center">@FormatDate.FormatNullDate(Model[i].DateCompleted)</td>
                                 <td class="text-center">
-                                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@Model[i].UserNote">
-                                        @(Model[i].UserNote?.Length > 20 ? Model[i].UserNote.Substring(0, 20) + "..." : Model[i].UserNote)
-                                    </span>
+                                    <p class="user-note truncate">@Model[i].UserNote</p>
+                                    <a class="user-note-toggle">Xem thêm</a>
                                 </td>
                                 <td class="text-center">@Model[i].VoucherInfo</td>
                                 <td class="text-center">
@@ -234,4 +233,48 @@
         .table > :not(caption) > * > * {
             padding: 4px !important;
         }
+
+        .user-note {
+            width: 200px;
+            margin: 0 auto;
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        .user-note.truncate {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-note-toggle {
+            display: none;
+            cursor: pointer;
+            color: #2f0cdc;
+            text-decoration: underline;
+        }
     </style>
+    <script>
+        (function refactorText() {
+            $('.user-note').each(function () {
+                const textElement = $(this);
+                const toggleButton = textElement.siblings('.user-note-toggle');
+
+                if (this.scrollWidth > this.clientWidth) {
+                    toggleButton.show();
+                }
+
+                toggleButton.off('click').on('click', function (e) {
+                    e.preventDefault();
+
+                    if (textElement.hasClass('truncate')) {
+                        textElement.removeClass('truncate');
+                        $(this).text('Thu gọn');
+                    } else {
+                        textElement.addClass('truncate');
+                        $(this).text('Xem thêm');
+                    }
+                });
+            });
+        })();
+    </script>

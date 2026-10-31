@@ -2,6 +2,11 @@
     var token = ViewData["ChatToken"]?.ToString();
 }
 
+<div id="chatBubble" class="chat-bubble" role="button" aria-label="Mở chat">
+    <img src="/tpkexpress/images/bot.jpg" alt="Chat">
+    <span id="notificationDot" class="notification-dot" style="display:none;"></span>
+</div>
+
 <div id="chatWindow" class="chat-window">
     <div class="chat-header d-flex justify-content-between">
         <div class="d-flex align-items-end">
@@ -9,9 +14,8 @@
                 <button id="backButton" style="display:none;">←</button>
                 <div class="d-flex gap-1 align-items-center">
                     <span id="chatTitle">Trò chuyện</span>
-                    <img src="/tpkexpress/images/bot.jpg" width="20" height="20" alt="">
+                    
                 </div>
-                <span id="notificationDot" class="notification-dot" style="display:none;"></span>
             </div>
         </div>
 
@@ -23,7 +27,7 @@
         </div>
     </div>
 
-    <div id="chat-body" style="display:none">
+    <div id="chat-body">
         <iframe id="chatIframe"
                 src="https://chat.tpkexpress.cn/?token=@token"
                 style="width: 100%; height: 500px; border: none;">

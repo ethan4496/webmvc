@@ -140,6 +140,7 @@
         const fromId = $('#fromSelect').val();
         const toId = $('#toSelect').val();
         const shipId = $('#shipSelect').val();
+        const bigPackageId = $('#bigPackageSelect').val();
 
         $('.text-danger').text('');
 
@@ -169,8 +170,10 @@
             AccountName: username,
             FromId: fromId,
             ToId: toId,
-            ShipId: shipId
+            ShipId: shipId,
+            BigPackageId: bigPackageId
         };
+        console.log('request >>>>' , request);
         $.ajax({
             url: '/Scan/AssignTransportationToCustomer',
             type: 'PUT',

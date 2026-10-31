@@ -19,6 +19,8 @@
         public List<IFormFile> Images { get; set; }
 
         public string UserNote { get; set; }
+        // Chỉ Admin được sửa, AutoMapper bỏ qua trường này
+        public DateTime? DateCompleted { get; set; }
 
     }
 }

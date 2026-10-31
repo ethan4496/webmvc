@@ -3,6 +3,8 @@ using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
+using WebMVC.BackgroundWorkers;
+using WebMVC.Extensions;
 using WebMVC.Interfaces;
 using WebMVC.Models.Requests.Creates;
 using WebMVC.Models.Requests.Searchs;
@@ -20,11 +22,16 @@ namespace WebMVC.Controllers
 
         private readonly ITransportationService _transportationService;
         private readonly IWarehouseService _warehouseService;
+        private readonly IHttpContextService _httpContextService;
+        private readonly ZaloCompletedOrderJob _zaloCompletedOrderJob;
 
-        public TransportationController(ITransportationService transportationService, IWarehouseService warehouseService)
+        public TransportationController(ITransportationService transportationService, IWarehouseService warehouseService,
+            IHttpContextService httpContextService, ZaloCompletedOrderJob zaloCompletedOrderJob)
         {
             _transportationService = transportationService;
             _warehouseService = warehouseService;
+            _httpContextService = httpContextService;
+            _zaloCompletedOrderJob = zaloCompletedOrderJob;
         }
 
         [Route("transportation")]
@@ -135,6 +142,24 @@ namespace WebMVC.Controllers
             return new ApiResponse
             {
                 Message = "Cập nhật thành công",
+                StatusCode = (int)HttpStatusCode.OK,
+                Type = (int)EApiResponseType.Success
+            };
+        }
+
+        [HttpPost]
+        public async Task<ApiResponse> RunZaloCompletedOrderJob()
+        {
+            var currentAccount = await _httpContextService.GetCurrentAccount();
+            if (currentAccount?.RoleId != (int)ERoleId.Admin)
+            {
+                throw new AppException("Chỉ Admin được chạy job gửi Zalo");
+            }
+            // Không truyền RequestAborted để đóng trang giữa chừng không làm job dừng nửa vời
+            var (total, success) = await _zaloCompletedOrderJob.RunAsync(CancellationToken.None);
+            return new ApiResponse
+            {
+                Message = $"Đã chạy job: {total} khách cần gửi, gửi thành công {success} tin",
                 StatusCode = (int)HttpStatusCode.OK,
                 Type = (int)EApiResponseType.Success
             };

@@ -9,6 +9,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using WebMVC.Entities;
 using WebMVC.Extensions;
 using WebMVC.Interfaces;
@@ -2137,6 +2138,13 @@ namespace WebMVC.Services
         public async Task<ResponseClass> Register(SignUpRequest request)
         {
             var rs = new ResponseClass();
+            if (string.IsNullOrEmpty(request.UserName) || !Regex.IsMatch(request.UserName, @"^[a-zA-Z0-9]+$"))
+            {
+                rs.Code = APIUtils.GetResponseCode(APIUtils.ResponseCode.NotFound);
+                rs.Status = APIUtils.ResponseMessage.Error.ToString();
+                rs.Message = "Username không được chứa dấu hoặc khoảng trắng";
+                return rs;
+            }
             Log.Information($"Sign Up: {request.UserName}; {request.Password};");
             var account = await _unitOfWork.Repository<Account>().GetQueryable().FirstOrDefaultAsync(x => x.Username == request.UserName);
             if (account != null)

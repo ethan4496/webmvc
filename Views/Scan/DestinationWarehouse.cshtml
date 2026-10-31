@@ -343,14 +343,16 @@
         });
 
         async function assignAuto(row) {
+            const bigPackageId = $('#bigPackageSelect').val();
             const request = {
                 Barcode: row.find('.barcode').val(),
                 AccountName: row.find('.accountName').val(),
                 FromId: 1,
                 ToId: 2,
-                ShipId: 4
+                ShipId: 4,
+                @* BigPackageId: bigPackageId *@
             };
-
+            
             return $.ajax({
                 url: '/Scan/AssignTransportationToCustomer',
                 type: 'PUT',

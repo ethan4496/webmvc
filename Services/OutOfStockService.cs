@@ -846,13 +846,13 @@ namespace WebMVC.Services
 
         private async Task<string> GetVietQrBase64(string amount, string addInfo)
         {
-            var url = $"https://img.vietqr.io/image/TCB-843573184633-compact2.png?amount={amount}&addInfo={addInfo}&accountName=DO TU ANH";
+            var url = $"https://img.vietqr.io/image/TCB-9966441395-compact2.svg?amount={amount}&addInfo={addInfo}&accountName=Vu Dinh Thoang";
 
             using var client = new HttpClient();
             var bytes = await client.GetByteArrayAsync(url);
 
             var base64 = Convert.ToBase64String(bytes);
-            return $"data:image/png;base64,{base64}";
+            return $"data:image/svg+xml;base64,{base64}";
         }
     }
 }

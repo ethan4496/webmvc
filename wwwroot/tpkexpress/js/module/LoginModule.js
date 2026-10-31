@@ -1,4 +1,7 @@
-function setupFormValidation(form, messages, onValid) {
+// Giống regex BE trong AccountService.SignupAsync
+const USERNAME_PATTERN = /^[a-zA-Z0-9]+$/;
+
+function setupFormValidation(form, messages, onValid, rules = {}) {
     if (!form) return;
 
     const setError = (input, message) => {
@@ -21,8 +24,11 @@ function setupFormValidation(form, messages, onValid) {
         e.preventDefault();
         let firstInvalid = null;
         inputs.forEach((input) => {
-            if (!input.value.trim()) {
-                setError(input, messages[input.id] || "Vui lòng nhập thông tin");
+            const message = !input.value.trim()
+                ? messages[input.id] || "Vui lòng nhập thông tin"
+                : rules[input.id]?.(input.value);
+            if (message) {
+                setError(input, message);
                 if (!firstInvalid) firstInvalid = input;
             }
         });
@@ -247,6 +253,10 @@ export default function LoginModule() {
             "signup-username": "Vui lòng nhập tên đăng nhập",
             "signup-password": "Vui lòng nhập mật khẩu",
             "signup-confirm-password": "Vui lòng nhập lại mật khẩu",
-        }, signUp);
+        }, signUp, {
+            "signup-username": (value) => USERNAME_PATTERN.test(value)
+                ? ""
+                : "Tên đăng nhập chỉ gồm chữ không dấu và số, không có dấu cách",
+        });
     }
 }

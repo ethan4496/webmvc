@@ -269,6 +269,10 @@
             showToast("Vui lòng điền thông tin còn thiếu", 2, false);
             return;
         }
+        if (!/^[a-zA-Z0-9]+$/.test($('#username').val())) {
+            showToast("Tên đăng nhập chỉ gồm chữ không dấu và số, không có dấu cách", 2, false);
+            return;
+        }
         if (password !== confirmPassword) {
             showToast("Mật khẩu nhập lại không khớp", 2, false);
             return;

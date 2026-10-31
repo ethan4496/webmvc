@@ -7,5 +7,7 @@
         public int FromId { get; set; }
         public int ToId { get; set; }
         public int ShipId { get; set; }
+        public int? BigPackageId { get; set; }
+        
     }
 }

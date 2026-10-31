@@ -3,49 +3,41 @@
     .build();
 
 
-// Hiển thị cửa sổ chat
+// Hiển thị cửa sổ chat dạng bong bóng
 const chatWindow = document.getElementById("chatWindow");
-if (chatWindow) {
-    chatWindow.style.display = "block"
+const chatBubble = document.getElementById("chatBubble");
+if (chatWindow && chatBubble) {
+    const openChatWindow = () => {
+        chatBubble.style.display = "none";
+        chatWindow.style.display = "block";
+        document.getElementById("notificationDot").style.display = "none";
+        localStorage.setItem("closeChat", "false");
+    };
 
-    // Đóng cửa sổ chat
+    const closeChatWindow = () => {
+        chatWindow.style.display = "none";
+        chatBubble.style.display = "block";
+        localStorage.setItem("closeChat", "true");
+    };
+
+    // Bấm vào bong bóng thì mở cửa sổ chat
+    chatBubble.addEventListener("click", openChatWindow);
+
+    // Đóng cửa sổ chat, quay về bong bóng
     document.getElementById("closeChat").addEventListener("click", function (event) {
         // Kiểm tra xem sự kiện không phải đến từ nút backButton
         if (!event.target.closest("#backButton")) {
-            // Kiểm tra xem cửa sổ chat hiện đang được hiển thị hay không
-            const chatList = document.getElementById("chat-body");
-
-            // Nếu cửa sổ đang hiển thị, ẩn nó; nếu không, hiển thị lại
-            if (chatList.style.display === "none" || chatList.style.display === "") {
-                chatList.style.display = "block";  // Hiển thị cửa sổ chat
-                document.getElementById("chatWindow").style.height = "550px";
-                document.getElementById("chatWindow").style.width = "810px";
-                localStorage.setItem("closeChat", false);
-            } else {
-                chatList.style.display = "none";  // Ẩn cửa sổ chat
-                document.getElementById("chatWindow").style.height = "unset";
-                document.getElementById("chatWindow").style.width = "400px";
-                localStorage.setItem("closeChat", true);
-            }
+            closeChatWindow();
         }
     });
+
     document.addEventListener("DOMContentLoaded", function () {
-        const chatList = document.getElementById("chat-body");
-        const chatWindow = document.getElementById("chatWindow");
-
-        // Kiểm tra trạng thái đã lưu
-        const isCloseChat = localStorage.getItem("closeChat") === "true";
-
-        // Cập nhật trạng thái sidebar khi tải lại trang
-        if (isCloseChat) {
-            chatList.style.display = "none";
-            chatWindow.style.height = "unset";
-            chatWindow.style.width = "400px";
-
+        // Mặc định hiển thị bong bóng, trừ khi trước đó người dùng đang mở chat
+        const wasOpen = localStorage.getItem("closeChat") === "false";
+        if (wasOpen) {
+            openChatWindow();
         } else {
-            chatList.style.display = "block";
-            chatWindow.style.height = "550px";
-            chatWindow.style.width = "810px";
+            closeChatWindow();
         }
     });
 }
@@ -69,16 +61,10 @@ start();
 
 // Nhận thông báo tin nhắn từ server
 connection.on("ReceiveMessageNotification", (receiverId) => {
-    document.getElementById("notificationDot").style.display = "inline-block";
-    const closeChatBtn = document.getElementById("closeChat");
-    const chatBox = document.getElementById("chat-body");
-
-    if (
-        closeChatBtn &&
-        chatBox &&
-        getComputedStyle(chatBox).display === "none"
-    ) {
-        closeChatBtn.click();
+    const chatWindowEl = document.getElementById("chatWindow");
+    // Chỉ chấm đỏ lên bong bóng khi cửa sổ chat đang đóng
+    if (chatWindowEl && getComputedStyle(chatWindowEl).display === "none") {
+        document.getElementById("notificationDot").style.display = "inline-block";
     }
 });
 

@@ -71,12 +71,15 @@
                                             <div class="account-name">@loggedModel?.FullName</div>
                                         </div>
                                         <ul>
-                                            <li>
-                                                <a class="dropdown-item" href="/Home/Staff">
-                                                    <img src="/tpkexpress/images/icon/Dashboard.svg" alt="Icon">
-                                                    <span>Quản trị</span>
-                                                </a>
-                                            </li>
+                                            @if (loggedModel?.RoleId != (int)ERoleId.User)
+                                            {
+                                                <li>
+                                                    <a class="dropdown-item" href="/Home/Staff">
+                                                        <img src="/tpkexpress/images/icon/Dashboard.svg" alt="Icon">
+                                                        <span>Quản trị</span>
+                                                    </a>
+                                                </li>
+                                            }
                                             <li>
                                                 <a class="dropdown-item" href="/transportation">
                                                     <img src="/tpkexpress/images/icon/Transportation.svg" alt="Icon">

@@ -56,35 +56,40 @@
         <div class="text-heading text-center">Tin tức</div>
         <h2 class="section-title-extra text-center">Tin tức TPK Express</h2>
         <p class="description-lg text-center">Cập nhật mới nhất từ đội ngũ TPK Express</p>
-        <div class="news-list">
-            @foreach (var post in Model.LatestPosts)
-            {
-                <div class="new-card">
-                    <div class="new-img">
-                        <img src="@post.Image" alt="News">
-                    </div>
-                    <div class="new-content-inner">
-                        <div class="new-content">
-                            <div class="new-created">
-                                <div class="status-tag badge-progress">@post.Categories.FirstOrDefault()?.Name</div>
-                                <span>@post.Created.ToString("dd/MM/yyyy")</span>
+        <div class="news-list swiper" id="news-slider">
+            <div class="swiper-wrapper">
+                @foreach (var post in Model.LatestPosts)
+                {
+                    <div class="swiper-slide">
+                        <div class="new-card">
+                            <div class="new-img">
+                                <img src="@post.Image" alt="News">
                             </div>
-                            <div class="new-title">
-                                <a href="/tin-tuc/@post.Slug">
-                                    @post.Title
+                            <div class="new-content-inner">
+                                <div class="new-content">
+                                    <div class="new-created">
+                                        <div class="status-tag badge-progress">@post.Categories.FirstOrDefault()?.Name</div>
+                                        <span>@post.Created.ToString("dd/MM/yyyy")</span>
+                                    </div>
+                                    <div class="new-title">
+                                        <a href="/tin-tuc/@post.Slug">
+                                            @post.Title
+                                        </a>
+                                    </div>
+                                    <div class="new-description">
+                                        @post.Excerpt
+                                    </div>
+                                </div>
+                                <a href="/tin-tuc/@post.Slug" class="btn read-nore">
+                                    <span>Đọc thêm </span>
+                                    <img src="/tpkexpress/images/icon/ArrowRight.svg" alt="ArrowRight">
                                 </a>
                             </div>
-                            <div class="new-description">
-                                @post.Excerpt
-                            </div>
                         </div>
-                        <a href="/tin-tuc/@post.Slug" class="btn read-nore">
-                            <span>Đọc thêm </span>
-                            <img src="/tpkexpress/images/icon/ArrowRight.svg" alt="ArrowRight">
-                        </a>
                     </div>
-                </div>
-            }
+                }
+            </div>
+            <div class="swiper-pagination"></div>
         </div>
         <div class="view-all">
             <a href="/tin-tuc" class="btn btn-border-orrange">
@@ -209,98 +214,183 @@ từng loại hàng.</p>
 </div>
 </section>
 <section class="reviews">
-<div class="container">
-<div class="text-heading text-center">Đánh giá</div>
-<h2 class="section-title-extra text-center mb-0">Khách hàng nói gì về TPK Express</h2>
-<div class="reviews-inner">
-<div class="reviews-list">
-<div class="review-item">
-<div class="review-item-inner">
-<div class="review-item-title">
-<div class="stars-review">
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-</div>
-<div class="review-tag">
-    Mua hộ
-</div>
-</div>
-<div class="review-content">
-"Thành là đối tác lâu năm của TPK, làm việc với TPK Thành vô cùng yên tâm, và thoải mái. Quy trình làm việc rõ ràng, luôn chủ động xử lý nhanh khi có vấn đề phát sinh."
-</div>
-<div class="author-review">
-<div class="avatar">
-    <img src="/tpkexpress/images/home/Feedback1.jpg" />
-</div>
-<div class="author-data">
-    <h4>Mr. Thành Vũ</h4>
-    <div class="author-des">CEO Học Viện PBS</div>
-</div>
-</div>
-</div>
-</div>
-<div class="review-item">
-<div class="review-item-inner">
-<div class="review-item-title">
-<div class="stars-review">
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-</div>
-<div class="review-tag">
-    Chính ngạch
-</div>
-</div>
-<div class="review-content">
-"Các lô hàng chính ngạch được xử lý bài bản, thông tin minh bạch và hạn chế phát sinh. Hường đánh giá cao cách làm việc của TPK."
-</div>
-<div class="author-review">
-<div class="avatar">
-    <img src="/tpkexpress/images/home/Feedback 2.jpg" />
-</div>
-<div class="author-data">
-    <h4>Ms. Hường Maruco</h4>
-    <div class="author-des">CEO Công ty Migaba</div>
-</div>
-</div>
-</div>
-</div>
-<div class="review-item">
-<div class="review-item-inner">
-<div class="review-item-title">
-<div class="stars-review">
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-    <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
-</div>
-<div class="review-tag">
-    Ký gửi TMĐT
-</div>
-</div>
-<div class="review-content">
-"Mỗi lần làm lô hàng chính ngạch với TPK đều khá suôn sẻ. Đội ngũ hỗ trợ nhiệt tình, làm việc có trách nhiệm nên rất yên tâm hợp tác."
-</div>
-<div class="author-review">
-<div class="avatar">
-    <img src="/tpkexpress/images/home/Feedback3.jpg" />
-</div>
-<div class="author-data">
-    <h4>Ms. Hồng Quế</h4>
-    <div class="author-des">Fouder PHMAX</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
+    <div class="container">
+        <div class="text-heading text-center">Đánh giá</div>
+        <h2 class="section-title-extra text-center mb-0">Khách hàng nói gì về TPK Express</h2>
+        <div class="reviews-inner swiper" id="reviews-slider">
+            <div class="reviews-list swiper-wrapper">
+                <div class="review-item swiper-slide">
+                    <div class="review-item-inner">
+                        <div class="review-item-title">
+                            <div class="stars-review">
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                            </div>
+                            <div class="review-tag">
+                                Mua hộ
+                            </div>
+                        </div>
+                        <div class="review-content">
+                            "Thành là đối tác lâu năm của TPK, làm việc với TPK Thành vô cùng yên tâm, và thoải mái. Quy trình làm việc rõ ràng, luôn chủ động xử lý nhanh khi có vấn đề phát sinh."
+                        </div>
+                        <div class="author-review">
+                            <div class="avatar">
+                                <img src="/tpkexpress/images/home/Feedback1.jpg" />
+                            </div>
+                            <div class="author-data">
+                                <h4>Mr. Thành Vũ</h4>
+                                <div class="author-des">CEO Học Viện PBS</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-item swiper-slide">
+                    <div class="review-item-inner">
+                        <div class="review-item-title">
+                            <div class="stars-review">
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                            </div>
+                            <div class="review-tag">
+                                Chính ngạch
+                            </div>
+                        </div>
+                        <div class="review-content">
+                            "Các lô hàng chính ngạch được xử lý bài bản, thông tin minh bạch và hạn chế phát sinh. Hường đánh giá cao cách làm việc của TPK."
+                        </div>
+                        <div class="author-review">
+                            <div class="avatar">
+                                <img src="/tpkexpress/images/home/Feedback 2.jpg" />
+                            </div>
+                            <div class="author-data">
+                                <h4>Ms. Hường Maruco</h4>
+                                <div class="author-des">CEO Công ty Migaba</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-item swiper-slide">
+                    <div class="review-item-inner">
+                        <div class="review-item-title">
+                            <div class="stars-review">
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                            </div>
+                            <div class="review-tag">
+                                Ký gửi TMĐT
+                            </div>
+                        </div>
+                        <div class="review-content">
+                            "Mỗi lần làm lô hàng chính ngạch với TPK đều khá suôn sẻ. Đội ngũ hỗ trợ nhiệt tình, làm việc có trách nhiệm nên rất yên tâm hợp tác."
+                        </div>
+                        <div class="author-review">
+                            <div class="avatar">
+                                <img src="/tpkexpress/images/home/Feedback3.jpg" />
+                            </div>
+                            <div class="author-data">
+                                <h4>Ms. Hồng Quế</h4>
+                                <div class="author-des">Fouder PHMAX</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-item swiper-slide">
+                    <div class="review-item-inner">
+                        <div class="review-item-title">
+                            <div class="stars-review">
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                            </div>
+                            <div class="review-tag">
+                                Ký gửi TMĐT
+                            </div>
+                        </div>
+                        <div class="review-content">
+                            "Mình kinh doanh thời trang nên thường xuyên nhập hàng từ Trung Quốc. Từ khi nhập hàng qua TPK EXPRESS, mình thấy hàng về khá nhanh, chi phí hợp lý, nhân viên hỗ trợ nhiệt tình. Nhờ vậy mình yên tâm nhập hàng và chủ động hơn trong việc kinh doanh."
+                        </div>
+                        <div class="author-review">
+                            <div class="avatar">
+                                <img src="/tpkexpress/images/home/thuhang.jpg" />
+                            </div>
+                            <div class="author-data">
+                                <h4>Ms. Thu Hằng</h4>
+                                <div class="author-des">Chủ shop kinh doanh thời trang</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-item swiper-slide">
+                    <div class="review-item-inner">
+                        <div class="review-item-title">
+                            <div class="stars-review">
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                            </div>
+                            <div class="review-tag">
+                                Ký gửi TMĐT
+                            </div>
+                        </div>
+                        <div class="review-content">
+                            "Nhập hàng qua TPK EXPRESS, mình chủ động nguồn hàng hơn, tiết kiệm chi phí vận chuyển và thời gian. Hàng về ổn định giúp mình dễ xoay vòng vốn, tối ưu lợi nhuận và phát triển kinh doanh lâu dài."
+                        </div>
+                        <div class="author-review">
+                            <div class="avatar">
+                                <img src="/tpkexpress/images/home/thanhhuyen.jpg" />
+                            </div>
+                            <div class="author-data">
+                                <h4>Ms. Vũ Thanh Huyền</h4>
+                                <div class="author-des"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-item swiper-slide">
+                    <div class="review-item-inner">
+                        <div class="review-item-title">
+                            <div class="stars-review">
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                                <img src="/tpkexpress/images/icon/Star.svg" alt="Star" />
+                            </div>
+                            <div class="review-tag">
+                                Ký gửi TMĐT
+                            </div>
+                        </div>
+                        <div class="review-content">
+                            "Được ông anh quen giới thiệu TPK, mình dùng thử rồi gắn bó đến giờ. Hàng về khá ổn định, được hỗ trợ nhanh. Nhờ vậy mình yên tâm nhập hàng về bán, không phải lo khâu vận chuyển nhiều như trước."
+                        </div>
+                        <div class="author-review">
+                            <div class="avatar">
+                                <img src="/tpkexpress/images/home/thuhang.jpg" />
+                            </div>
+                            <div class="author-data">
+                                <h4>Mr. Hoàng Phạm</h4>
+                                <div class="author-des"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-pagination"></div>
+        </div>
+    </div>
 </section>
 <section class="why-us">
 <div class="container">

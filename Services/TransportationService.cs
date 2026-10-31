@@ -60,11 +60,17 @@ namespace WebMVC.Services
                 transportation.AccountId = customerAccount.Id;
                 transportation.StaffId = customerAccount.SaleId;
                 transportation.PostOffice = currentAccount.PostOffice;
+                var baseBigPackage = transportation.BigPackageId;
+                if(request.BigPackageId != null && transportation.BigPackageId == null)
+                {
+                    transportation.BigPackageId = request.BigPackageId;
+                    baseBigPackage = request.BigPackageId;
+                }
                 _unitOfWork.Repository<Transportation>().Update(transportation, currentDate, currentAccount.Id);
                 await _unitOfWork.Repository<TransportationHistory>().Add(new TransportationHistory
                 {
                     TransportationId = transportation.Id,
-                    Content = string.Format(HistoryContent.GAN_DON, currentAccount.Username, transportation.Barcode, customerAccount.Username)
+                    Content = string.Format(HistoryContent.GAN_DON, currentAccount.Username, transportation.Barcode, customerAccount.Username, baseBigPackage)
                 }, currentDate, currentAccount.Id);
                 await _unitOfWork.SaveAsync();
                 await _unitOfWork.CommitAsync();
@@ -1462,6 +1468,18 @@ namespace WebMVC.Services
                         TransportationId = id,
                         Content = string.Format(HistoryContent.DOI_DON_GIA_KHOI, currentAccount.Username, transportation.Barcode, string.Format("{0:N0}", transportation.UnitVolume), string.Format("{0:N0}", request.UnitVolume))
                     });
+                }
+
+                // Chỉ Admin được sửa ngày xuất kho, so tới phút vì ô nhập ở trang chi tiết không có giây
+                if (currentAccount.RoleId == (int)ERoleId.Admin && request.DateCompleted != null
+                    && request.DateCompleted.Value.ToString("yyyyMMddHHmm") != transportation.DateCompleted?.ToString("yyyyMMddHHmm"))
+                {
+                    histories.Add(new TransportationHistory
+                    {
+                        TransportationId = id,
+                        Content = $"{currentAccount.Username} đã đổi ngày xuất kho của đơn hàng {transportation.Barcode} từ {transportation.DateCompleted:dd/MM/yyyy HH:mm} thành {request.DateCompleted:dd/MM/yyyy HH:mm}"
+                    });
+                    transportation.DateCompleted = request.DateCompleted;
                 }
 
                 var image = transportation.UserUploadImage;

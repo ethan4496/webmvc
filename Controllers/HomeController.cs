@@ -38,7 +38,7 @@ namespace WebMVC.Controllers
         public async Task<IActionResult> IndexAsync()
         {
             var webConfiguration = await _webConfigurationService.GetById();
-            var latestPosts = await _postService.GetPaging(new PostSearch { PageIndex = 1, PageSize = 3 });
+            var latestPosts = await _postService.GetPaging(new PostSearch { PageIndex = 1, PageSize = 6 });
 
             var model = new HomeViewModel
             {

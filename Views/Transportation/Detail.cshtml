@@ -61,6 +61,15 @@
                             </select>
                         </div>
                     </div>
+                    @if (loggedModel.RoleId == (int)ERoleId.Admin && loggedModel.IsStaff == 1)
+                    {
+                        <div class="row my-2">
+                            <div class="col-md-4">Ngày xuất kho: </div>
+                            <div class="col-md-8">
+                                <input value="@Model.DateCompleted?.ToString("yyyy-MM-ddTHH:mm")" type="datetime-local" class="form-control" id="dateCompleted">
+                            </div>
+                        </div>
+                    }
                     <div class="row my-2">
                         <div class="col-md-4">Kho TQ: </div>
                         <div class="col-md-8">
@@ -412,6 +421,9 @@
             formData.append("ShipId", shipId);
             formData.append("UserNote", $('#userNote').val());
             formData.append("Username", $('#username').val() || ' ');
+            if ($('#dateCompleted').val()) {
+                formData.append("DateCompleted", $('#dateCompleted').val());
+            }
 
             const imageInput = $("#image")[0];
             if (imageInput?.files?.length > 0) {

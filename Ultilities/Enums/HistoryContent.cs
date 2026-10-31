@@ -6,7 +6,7 @@
         public static string NHAN_DON = "{0} đã nhận đơn hàng {1}";
         public static string HUY_DON = "{0} đã hủy đơn hàng {1}";
 
-        public static string GAN_DON = "{0} đã gán đơn hàng {1} cho khách {2}";
+        public static string GAN_DON = "{0} đã gán đơn hàng {1} cho khách {2} vào bao {3}";
 
         public static string TAO_XUAT_KHO = "{0} tạo xuất kho phiếu #{1}";
         public static string XUAT_KHO = "{0} đã xuất kho đơn hàng {1}";

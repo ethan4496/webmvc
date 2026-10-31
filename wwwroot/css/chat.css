@@ -1,10 +1,57 @@
-﻿/* Cửa sổ chat nằm ở góc dưới cùng bên phải */
+﻿/* Bong bóng chat nằm ở góc dưới cùng bên phải */
+.chat-bubble {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    cursor: pointer;
+    z-index: 1000;
+    animation: chat-bubble-shake 3s ease-in-out infinite;
+}
+
+    .chat-bubble:hover {
+        animation-play-state: paused;
+    }
+
+/* Rung nhẹ trong ~0.6s đầu, sau đó nghỉ đến hết chu kỳ */
+@keyframes chat-bubble-shake {
+    0%, 20%, 100% { transform: rotate(0deg); }
+    4% { transform: rotate(-10deg); }
+    8% { transform: rotate(8deg); }
+    12% { transform: rotate(-6deg); }
+    16% { transform: rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-bubble {
+        animation: none;
+    }
+}
+
+    .chat-bubble img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .chat-bubble .notification-dot {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        left: unset;
+    }
+
+/* Cửa sổ chat nằm ở góc dưới cùng bên phải */
 .chat-window {
     position: fixed;
     bottom: 0px;
     right: 0px;
-    width: 900px;
-    height: 700px;
+    width: 810px;
+    height: 550px;
     background-color: white;
     border: 1px solid #ccc;
     box-shadow: 0 0 10px rgba(0,0,0,0.1);

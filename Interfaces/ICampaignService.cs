@@ -21,6 +21,7 @@ namespace WebMVC.Interfaces
         Task<Campaign> GetCampaignById(int id);
         Task<ResponseClass> GetCampaign(int id, AppUser appUser);
         Task DeleteAsync(int id);
+        Task CancelAsync(int id);
         Task<ResponseClass> DeleteApiAsync(int id, AppUser appUser);
         Task<List<object>> GetAllCampaignNames();
         Task<object> GetReportStats(int? campaignId);

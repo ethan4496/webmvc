@@ -16,6 +16,7 @@
         <div class="card-header d-flex justify-content-between align-items-center">
             <h2>Lợi nhuận</h2>
             <div>
+                <button type="button" class="btn btn-success" onclick="exportReport()">Xuất Excel</button>
                 <button id="toggleFilterButton" class="btn btn-primary">Ẩn bộ lọc</button>
             </div>
         </div>
@@ -50,8 +51,8 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label for="status" class="form-label">Hình thức</label>
-                    <select id="status" class="form-select" name="Status">
+                    <label for="shipId" class="form-label">Hình thức</label>
+                    <select id="shipId" class="form-select" name="ShipId">
                         <option value="">
                             Tất cả
                         </option>
@@ -88,6 +89,7 @@
         function loadPage(page) {
             const fromDateInput = $('#fromDate').val();
             const toDateInput = $('#toDate').val();
+            const shipId = $('#shipId').val();
             const fromDate = fromDateInput ? parseDate(fromDateInput) : null;
             const toDate = toDateInput ? parseDate(toDateInput) : null;
             const request = {
@@ -96,6 +98,7 @@
                 Status: $('#status').val(),
                 FromDate: fromDate ? fromDate : '',
                 ToDate: toDate ? toDate : '',
+                ShipId: shipId
             };
             showLoading();
             $.ajax({
@@ -113,6 +116,46 @@
                 }
             });
         }
+        function exportReport() {
+            const fromDateInput = $('#fromDate').val();
+            const toDateInput = $('#toDate').val();
+            const fromDate = fromDateInput ? parseDate(fromDateInput) : null;
+            const toDate = toDateInput ? parseDate(toDateInput) : null;
+            const shipId = $('#shipId').val();
+            const params = new URLSearchParams();
+            const filters = {
+                'Name': $('#name').val(),
+                'Status': $('#status').val(),
+                'FromDate': fromDate ? fromDate : '',
+                'ToDate': toDate ? toDate : '',
+                'ToDate': toDate ? toDate : '',
+                ShipId: shipId
+            };
+            Object.keys(filters).forEach(key => {
+                if (filters[key] !== null && filters[key] !== '') {
+                    params.set(key, filters[key]);
+                }
+            });
+
+            const queryString = params.toString();
+            const newUrl = queryString ? '?' + queryString : '';
+
+            showLoading();
+            fetch('/BigPackage/ExportReport' + newUrl)
+                .then(response => response.blob())
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = "Loi-nhuan.xlsx";
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                })
+                .catch(() => showToast('Lỗi khi xuất file', 2, false))
+                .finally(() => hideLoading());
+        }
+
         $('#toggleFilterButton').on('click', function () {
             $('#filterContainer').toggle();
             let isVisible = $('#filterContainer').is(':visible');

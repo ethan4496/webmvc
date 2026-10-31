@@ -45,6 +45,9 @@ namespace WebMVC.Migrations
                     b.Property<string>("Avatar")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Company")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
@@ -88,6 +91,9 @@ namespace WebMVC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("StaffAvatar")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TaxNumber")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("ToWarehouseId")
@@ -202,6 +208,9 @@ namespace WebMVC.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ShipId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -253,6 +262,8 @@ namespace WebMVC.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BigPackageId");
 
                     b.ToTable("BigPackageHistories");
                 });
@@ -475,6 +486,76 @@ namespace WebMVC.Migrations
                     b.ToTable("EmailTemplates");
                 });
 
+            modelBuilder.Entity("WebMVC.Entities.EmailTracking", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CampaignId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OpenCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RecipientEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EmailTrackings");
+                });
+
+            modelBuilder.Entity("WebMVC.Entities.Expense", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BigPackageId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ExchangeRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalVND")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UpdateBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BigPackageId");
+
+                    b.ToTable("Expenses");
+                });
+
             modelBuilder.Entity("WebMVC.Entities.MailLog", b =>
                 {
                     b.Property<int>("Id")
@@ -649,6 +730,9 @@ namespace WebMVC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Image")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Slug")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Title")
@@ -1224,6 +1308,8 @@ namespace WebMVC.Migrations
                         .IsUnique()
                         .HasFilter("[Barcode] IS NOT NULL");
 
+                    b.HasIndex("BigPackageId");
+
                     b.ToTable("Transportations");
                 });
 
@@ -1511,6 +1597,12 @@ namespace WebMVC.Migrations
                     b.Property<int>("IsShowSignUpApp")
                         .HasColumnType("int");
 
+                    b.Property<string>("NotiContent")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NotiTitle")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("UpdateBy")
                         .HasColumnType("int");
 
@@ -1560,6 +1652,55 @@ namespace WebMVC.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ZaloAPIs");
+                });
+
+            modelBuilder.Entity("WebMVC.Entities.ZaloLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ErrorCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Response")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TemplateData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TemplateId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TrackingId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TransportationId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UpdateBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ZaloLogs");
                 });
 
             modelBuilder.Entity("WebMVC.Entities.Campaign", b =>

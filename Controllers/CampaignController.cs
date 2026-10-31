@@ -253,6 +253,18 @@ namespace WebMVC.Controllers
             };
         }
 
+        [HttpPut]
+        public async Task<ApiResponse> Cancel(int id)
+        {
+            await _campaignService.CancelAsync(id);
+            return new ApiResponse()
+            {
+                StatusCode = (int)HttpStatusCode.OK,
+                Message = "Đã hủy chiến dịch",
+                Type = (int)EApiResponseType.Success,
+            };
+        }
+
         [AllowAnonymous]
         [HttpGet("api/track/gen")]
         public IActionResult TrackGen(int campaignId, string email)

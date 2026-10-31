@@ -404,6 +404,26 @@ namespace WebMVC.Services
             await _unitOfWork.SaveAsync();
         }
 
+        public async Task CancelAsync(int id)
+        {
+            var entity = await _unitOfWork.Repository<Campaign>().GetQueryable()
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (entity == null)
+            {
+                throw new Exception("Không tìm thấy dữ liệu");
+            }
+
+            if (entity.Status != "active")
+            {
+                throw new Exception("Chỉ có thể hủy chiến dịch đang chạy");
+            }
+
+            entity.Status = "cancelled";
+
+            await _unitOfWork.SaveAsync();
+        }
+
         public async Task<ResponseClass> DeleteApiAsync(int id, AppUser appUser)
         {
             var rs = new ResponseClass();

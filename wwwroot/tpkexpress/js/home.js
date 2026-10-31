@@ -20,6 +20,48 @@ $(document).ready(function () {
             el: '.swiper-scrollbar',
         },
     });
+    const newsSwiper = new Swiper('#news-slider', {
+        loop: true,
+        autoplay: {
+            delay: 5000,
+            disableOnInteraction: false,
+        },
+        slidesPerView: 1,
+        spaceBetween: 24,
+        pagination: {
+            el: '#news-slider .swiper-pagination',
+            clickable: true,
+        },
+        breakpoints: {
+            768: {
+                slidesPerView: 2,
+            },
+            1025: {
+                slidesPerView: 3,
+            },
+        },
+    });
+    const reviewsSwiper = new Swiper('#reviews-slider', {
+        loop: true,
+        autoplay: {
+            delay: 5000,
+            disableOnInteraction: false,
+        },
+        slidesPerView: 1,
+        spaceBetween: 20,
+        pagination: {
+            el: '#reviews-slider .swiper-pagination',
+            clickable: true,
+        },
+        breakpoints: {
+            768: {
+                slidesPerView: 2,
+            },
+            1025: {
+                slidesPerView: 3,
+            },
+        },
+    });
     $('#find-transportation').on('click', function (e) {
         const status = {
             1: {

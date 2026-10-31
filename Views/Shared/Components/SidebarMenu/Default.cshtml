@@ -17,22 +17,7 @@
                 <i class="bi bi-house"></i> <span>Bảng điều khiển</span>
             </div>
         </a>
-        @if(isEmailAccount){
-            <a href="#" onclick="toggleDropdown('emailService')">
-                <div class="d-flex gap-3">
-                    <i class="bi bi-envelope-at"></i> <span>Email Service</span>
-                </div>
-                <i class="bi bi-chevron-down dropdown-icon"></i>
-            </a>
-            <div id="emailService" class="dropdown-content">
-                <a href="/templates"><i class="bi bi-dot"></i>Templates</a>
-                <a href="/signature"><i class="bi bi-dot"></i>Signature</a>
-                <a href="/campagins"><i class="bi bi-dot"></i>Campaigns</a>
-                <a href="/contact-lists"><i class="bi bi-dot"></i>Contact List</a>
-                <a href="/campaign-report"><i class="bi bi-dot"></i>Report</a>
-                <a href="/email-tracking"><i class="bi bi-dot"></i>Email Tracking</a>
-            </div>
-        }else{
+        
             @switch (Model.RoleId)
             {
                 case (int)ERoleId.Admin:
@@ -100,20 +85,7 @@
                         <a href="/import-excel/@((int)ETransportationStatus.ReturningToVNWarehouse)"><i class="bi bi-dot"></i>Excel đang về VN</a>
                         <a href="/import-excel/@((int)ETransportationStatus.ArrivedAtVNWarehouse)"><i class="bi bi-dot"></i>Excel kho VN</a>
                     </div>
-                    <a href="#" onclick="toggleDropdown('emailService')">
-                        <div class="d-flex gap-3">
-                            <i class="bi bi-envelope-at"></i> <span>Email Service</span>
-                        </div>
-                        <i class="bi bi-chevron-down dropdown-icon"></i>
-                    </a>
-                    <div id="emailService" class="dropdown-content">
-                        <a href="/templates"><i class="bi bi-dot"></i>Templates</a>
-                        <a href="/signature"><i class="bi bi-dot"></i>Signature</a>
-                        <a href="/campagins"><i class="bi bi-dot"></i>Campaigns</a>
-                        <a href="/contact-lists"><i class="bi bi-dot"></i>Contact List</a>
-                        <a href="/campaign-report"><i class="bi bi-dot"></i>Report</a>
-                <a href="/email-tracking"><i class="bi bi-dot"></i>Email Tracking</a>
-                    </div>
+                    
                     
                     <a href="#" onclick="toggleDropdown('fromWarehouseDropdown')">
                         <div class="d-flex gap-3">
@@ -141,20 +113,7 @@
                         <a href="/import-excel/@((int)ETransportationStatus.ReturningToVNWarehouse)"><i class="bi bi-dot"></i>Excel đang về VN</a>
                         <a href="/import-excel/@((int)ETransportationStatus.ArrivedAtVNWarehouse)"><i class="bi bi-dot"></i>Excel kho VN</a>
                     </div>
-                    <a href="#" onclick="toggleDropdown('emailService')">
-                        <div class="d-flex gap-3">
-                            <i class="bi bi-envelope-at"></i> <span>Email Service</span>
-                        </div>
-                        <i class="bi bi-chevron-down dropdown-icon"></i>
-                    </a>
-                    <div id="emailService" class="dropdown-content">
-                        <a href="/templates"><i class="bi bi-dot"></i>Templates</a>
-                        <a href="/signature"><i class="bi bi-dot"></i>Signature</a>
-                        <a href="/campagins"><i class="bi bi-dot"></i>Campaigns</a>
-                        <a href="/contact-lists"><i class="bi bi-dot"></i>Contact List</a>
-                        <a href="/campaign-report"><i class="bi bi-dot"></i>Report</a>
-                <a href="/email-tracking"><i class="bi bi-dot"></i>Email Tracking</a>
-                    </div>
+                    
                     <a href="#" onclick="toggleDropdown('posts')">
                         <div class="d-flex gap-3">
                             <i class="bi bi-envelope-at"></i> <span>Bài viết</span>
@@ -199,7 +158,7 @@
                                 <a href="/report-revenue"><i class="bi bi-dot"></i>Doanh số</a>
                                 <a href="/report-package"><i class="bi bi-dot"></i>Lợi nhuận</a>
                                 <a href="/report-fixed-fee"><i class="bi bi-dot"></i>Phí cố định</a>
-                                <a href="/report-partner-fee"><i class="bi bi-dot"></i>Chi phí đối tác</a>
+                                <a href="/report-partner-fee"><i class="Ebi bi-dot"></i>Chi phí đối tác</a>
                                 <a href="/report-other-fee"><i class="bi bi-dot"></i>Chi phí khác</a>
                             </div>
                         </div>
@@ -404,7 +363,7 @@
             <a href="/tracking">
                 <div class="d-flex gap-3"><i class="bi bi-search"></i> <span>Tracking</span></div>
             </a>
-        }
+        
 
     </aside>
     <div class="d-flex gap-3 justify-content-end align-items-center" style="height: 3rem;background-color: white;width: 100%; ">

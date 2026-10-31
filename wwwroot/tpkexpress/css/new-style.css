@@ -401,10 +401,45 @@ a {
 }
 
 .news-list {
+    display: block;
+    margin-top: 48px;
+    padding: 4px 4px 0;
+}
+
+.news-list .swiper-slide {
+    height: auto;
+}
+
+.news-list .new-card {
+    height: 100%;
     display: flex;
     flex-direction: column;
-    margin-top: 48px;
-    gap: 24px;
+}
+
+.news-list .new-content-inner {
+    flex: 1;
+}
+
+.news-list .swiper-pagination,
+.reviews-inner .swiper-pagination {
+    position: static;
+    margin-top: 24px;
+}
+
+.news-list .swiper-pagination-bullet,
+.reviews-inner .swiper-pagination-bullet {
+    height: 6px;
+    width: 6px;
+    margin: 0 5px !important;
+    background: #FDDCB4;
+    opacity: 1;
+}
+
+.news-list .swiper-pagination-bullet-active,
+.reviews-inner .swiper-pagination-bullet-active {
+    background: #FF6A00;
+    width: 32px;
+    border-radius: 100px;
 }
 
 .new-card {
@@ -730,11 +765,12 @@ a {
     background: #FFF8F2;
 }
 
-.reviews-list {
+.reviews-inner {
     margin-top: 48px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+}
+
+.reviews-inner .swiper-slide {
+    height: auto;
 }
 
 .review-item {
@@ -742,6 +778,12 @@ a {
     border: 1.05px solid #FDDCB4;
     border-radius: 16px;
     padding: 24px;
+}
+
+.review-item-inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
 }
 
 .review-item-title {
@@ -767,6 +809,7 @@ a {
 }
 
 .review-content {
+    flex: 1;
     margin-bottom: 18px;
     font-size: 14px;
     line-height: 23.8px;
@@ -2544,24 +2587,12 @@ a {
         border-radius: 8px;
     }
     
-    .news-list{
-        flex-direction: row;
-        width: 100%;
-    }
-    .new-card{
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-    }
     .service-inner{
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
     }
     
-    .reviews-list{
-        flex-direction: row;
-    }
     .benefit-inner{
         flex-direction: row;
     }
