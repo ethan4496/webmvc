@@ -846,7 +846,7 @@ namespace WebMVC.Services
 
         private async Task<string> GetVietQrBase64(string amount, string addInfo)
         {
-            var url = $"https://img.vietqr.io/image/TCB-9966441395-compact2.svg?amount={amount}&addInfo={addInfo}&accountName=Vu Dinh Thoang";
+            var url = $"https://img.vietqr.io/image/TCB-9966441395-compact2.svg?amount={amount}&addInfo=&accountName=";
 
             using var client = new HttpClient();
             var bytes = await client.GetByteArrayAsync(url);

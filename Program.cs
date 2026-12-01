@@ -47,9 +47,7 @@ builder.Services.AddScoped<IAppApiService, AppApiService>();
 builder.Services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
 builder.Services.AddHostedService<QueuedHostedService>();
 // builder.Services.AddHostedService<CampaignJob>();
-// Đăng ký singleton để TransportationController gọi được RunAsync khi Admin bấm nút chạy job
-builder.Services.AddSingleton<ZaloCompletedOrderJob>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<ZaloCompletedOrderJob>());
+builder.Services.AddHostedService<ZaloCompletedOrderJob>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSignalR(options =>

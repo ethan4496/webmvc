@@ -16,10 +16,6 @@
         <div class="card-header d-flex justify-content-between align-items-center">
             <h2>Danh sách đơn ký gửi</h2>
             <div class="d-flex gap-2">
-                @if (loggedModel.RoleId == (int)ERoleId.Admin && loggedModel.IsStaff == 1)
-                {
-                    <button class="btn btn-warning" onclick="runZaloCompletedOrderJob()">Chạy job gửi Zalo</button>
-                }
                 <button class="btn btn-success" onclick="exportList()">Xuất Excel</button>
                 <button id="toggleFilterButton" class="btn btn-primary">Ẩn bộ lọc</button>
             </div>
@@ -309,24 +305,6 @@
                     document.body.removeChild(a);
                 })
                 .catch(error => console.error("Lỗi khi tải file mẫu:", error));
-        }
-        function runZaloCompletedOrderJob() {
-            showConfirmModal('Chạy job gửi tin Zalo cho khách có đơn xuất kho được 30/60 ngày?', function () {
-                showLoading();
-                $.ajax({
-                    url: '/Transportation/RunZaloCompletedOrderJob',
-                    type: 'POST',
-                    success: function (response) {
-                        showToast(response.Message, response.Type, false);
-                    },
-                    error: function (response) {
-                        showToast(response.responseJSON.Message, response.responseJSON.Type, false);
-                    },
-                    complete: function () {
-                        hideLoading();
-                    }
-                });
-            });
         }
         function deleteTransportation(transportationId) {
             showConfirmModal('Bạn chắc chắn muốn hủy đơn ký gửi này?', function () {

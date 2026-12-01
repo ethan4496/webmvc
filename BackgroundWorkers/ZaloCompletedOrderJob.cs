@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using WebMVC.Entities;
-using WebMVC.Extensions;
 using WebMVC.Interfaces;
 using WebMVC.Ultilities.Enums;
 using Newtonsoft.Json;
@@ -16,17 +15,15 @@ namespace WebMVC.BackgroundWorkers
         private const string TemplateOneMonth = "653683";
         private const string TemplateTwoMonths = "655032";
         private const int OneMonthDays = 30;
-        private const int TwoMonthsDays = 60;
+        private const int TwoMonthsDays = 45;
         // Chỉ xét đơn xuất kho sau ngày 30/10/2026
         private static readonly DateTime MinDateCompleted = new DateTime(2026, 09, 30);
-        // TODO: chỉ để test, xóa cùng dòng lọc TestAccountIds khi chạy thật
-        private static readonly List<int> TestAccountIds = new List<int> { 1 };
-        // Mỗi lần chạy dừng lại khi đủ số tin gửi thành công này
-        private const int MaxSuccessPerRun = 1000;
+        // Chỉ dùng khi test, bỏ comment cùng dòng lọc TestAccountIds trong SendAsync
+        // private static readonly List<int> TestAccountIds = new List<int> { 1 };
+        // Dừng gửi khi số tin gửi thành công trong tháng hiện tại đạt mức này
+        private const int MaxSuccessPerRun = 10000;
 
         private readonly IServiceScopeFactory _scopeFactory;
-        // Không cho 2 lần chạy (theo lịch và nút Admin) gửi cùng lúc, tránh gửi trùng tin
-        private readonly SemaphoreSlim _runLock = new SemaphoreSlim(1, 1);
 
         public ZaloCompletedOrderJob(IServiceScopeFactory scopeFactory)
         {
@@ -41,42 +38,27 @@ namespace WebMVC.BackgroundWorkers
             Console.WriteLine(
                 JsonConvert.SerializeObject(stoppingToken, Formatting.Indented)
             );
-            // TODO: tạm tắt chạy theo lịch 11h30 để chỉ chạy job bằng nút Admin ở màn /transportation, bỏ comment khi chạy thật
-            // while (!stoppingToken.IsCancellationRequested)
-            // {
-            //     var now = DateTime.Now;
-            //     var nextRun = now.Date + RunAt;
-            //     if (nextRun <= now)
-            //         nextRun = nextRun.AddDays(1);
-            //     await Task.Delay(nextRun - now, stoppingToken);
-            //
-            //     try
-            //     {
-            //         await RunAsync(stoppingToken);
-            //     }
-            //     catch (Exception ex)
-            //     {
-            //         Log.Error($"ZaloCompletedOrderJob failed: {ex}");
-            //     }
-            // }
-            await Task.CompletedTask;
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                var now = DateTime.Now;
+                var nextRun = now.Date + RunAt;
+                if (nextRun <= now)
+                    nextRun = nextRun.AddDays(1);
+                await Task.Delay(nextRun - now, stoppingToken);
+
+                try
+                {
+                    var (total, success) = await SendAsync(stoppingToken);
+                    Log.Information($"ZaloCompletedOrderJob: {total} khách cần gửi, gửi thành công {success} tin");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"ZaloCompletedOrderJob failed: {ex}");
+                }
+            }
         }
 
         // Trả về số khách cần gửi và số tin gửi thành công trong lần chạy này
-        public async Task<(int Total, int Success)> RunAsync(CancellationToken stoppingToken)
-        {
-            if (!await _runLock.WaitAsync(0, stoppingToken))
-                throw new AppException("Job gửi Zalo đang chạy, vui lòng đợi chạy xong");
-            try
-            {
-                return await SendAsync(stoppingToken);
-            }
-            finally
-            {
-                _runLock.Release();
-            }
-        }
-
         private async Task<(int Total, int Success)> SendAsync(CancellationToken stoppingToken)
         {
             Console.WriteLine("ZaloCompletedOrderJob Start");
@@ -89,8 +71,9 @@ namespace WebMVC.BackgroundWorkers
             var twoMonthsDate = today.AddDays(-TwoMonthsDays);
 
             var completedTransportations = unitOfWork.Repository<Transportation>().GetQueryable()
-                .Where(x => x.Status == (int)ETransportationStatus.Completed && x.DateCompleted >= MinDateCompleted && x.AccountId != null)
-                .Where(x => TestAccountIds.Contains(x.AccountId.Value)); // TODO: chỉ để test, xóa dòng này khi chạy thật
+                .Where(x => x.Status == (int)ETransportationStatus.Completed && x.DateCompleted >= MinDateCompleted && x.AccountId != null);
+                // Bỏ comment để chỉ quét đơn của các Account trong TestAccountIds khi test
+                // .Where(x => TestAccountIds.Contains(x.AccountId.Value));
 
             // Mỗi khách chỉ xét đơn xuất kho gần nhất, nên 1 khách nhận tối đa 1 tin/ngày
             var latestByCustomer = from transportation in completedTransportations
@@ -127,10 +110,11 @@ namespace WebMVC.BackgroundWorkers
             Console.WriteLine(
                 JsonConvert.SerializeObject(latestOrders, Formatting.Indented)
             );
-            // Đếm số tin job đã gửi thành công hôm nay trong ZaloLogs, để chạy lại nhiều lần trong ngày vẫn không vượt giới hạn
+            // Đếm số tin đã gửi thành công trong tháng hiện tại trong ZaloLogs, sang tháng mới đếm lại từ 0
             var templateIds = new List<string> { TemplateOneMonth, TemplateTwoMonths };
+            var firstDayOfMonth = new DateTime(today.Year, today.Month, 1);
             var successCount = await unitOfWork.Repository<ZaloLog>().GetQueryable()
-                .CountAsync(x => x.ErrorCode == (int)ResultMessage.Success, stoppingToken);
+                .CountAsync(x => x.Created >= firstDayOfMonth && x.ErrorCode == (int)ResultMessage.Success, stoppingToken);
             var sentCount = 0;
             foreach (var order in latestOrders)
             {

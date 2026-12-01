@@ -6,22 +6,40 @@
 // Hiển thị cửa sổ chat dạng bong bóng
 const chatWindow = document.getElementById("chatWindow");
 const chatBubble = document.getElementById("chatBubble");
+const chatBubbleHide = document.getElementById("chatBubbleHide");
+
+// Hiện/ẩn bong bóng chat cùng nút x của nó
+function setChatBubbleVisible(visible) {
+    if (!chatBubble) return;
+    chatBubble.style.display = visible ? "block" : "none";
+    if (chatBubbleHide) chatBubbleHide.style.display = visible ? "block" : "none";
+}
+
 if (chatWindow && chatBubble) {
     const openChatWindow = () => {
-        chatBubble.style.display = "none";
+        setChatBubbleVisible(false);
         chatWindow.style.display = "block";
         document.getElementById("notificationDot").style.display = "none";
         localStorage.setItem("closeChat", "false");
+        sessionStorage.removeItem("hideChatBubble");
     };
 
     const closeChatWindow = () => {
         chatWindow.style.display = "none";
-        chatBubble.style.display = "block";
+        setChatBubbleVisible(sessionStorage.getItem("hideChatBubble") !== "true");
         localStorage.setItem("closeChat", "true");
     };
 
     // Bấm vào bong bóng thì mở cửa sổ chat
     chatBubble.addEventListener("click", openChatWindow);
+
+    // Bấm x thì ẩn bong bóng trong phiên hiện tại (sessionStorage), đóng tab mở lại sẽ hiện lại
+    if (chatBubbleHide) {
+        chatBubbleHide.addEventListener("click", () => {
+            sessionStorage.setItem("hideChatBubble", "true");
+            setChatBubbleVisible(false);
+        });
+    }
 
     // Đóng cửa sổ chat, quay về bong bóng
     document.getElementById("closeChat").addEventListener("click", function (event) {
@@ -65,6 +83,9 @@ connection.on("ReceiveMessageNotification", (receiverId) => {
     // Chỉ chấm đỏ lên bong bóng khi cửa sổ chat đang đóng
     if (chatWindowEl && getComputedStyle(chatWindowEl).display === "none") {
         document.getElementById("notificationDot").style.display = "inline-block";
+        // Có tin nhắn mới thì hiện lại bong bóng nếu đang bị ẩn bằng nút x
+        sessionStorage.removeItem("hideChatBubble");
+        setChatBubbleVisible(true);
     }
 });
 

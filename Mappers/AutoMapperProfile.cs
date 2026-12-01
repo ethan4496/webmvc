@@ -15,8 +15,7 @@ namespace WebMVC.Mappers
         {
             CreateMap<Transportation, TransportationResponse>();
             CreateMap<Transportation, TrackingResponse>();
-            CreateMap<UpdateTransportationRequest, Transportation>()
-                .ForMember(x => x.DateCompleted, opt => opt.Ignore());
+            CreateMap<UpdateTransportationRequest, Transportation>();
             CreateMap<UpdateTransportationAtOutOfStockManageRequest, Transportation>();
 
             CreateMap<CreateBigPackageRequest, BigPackage>();

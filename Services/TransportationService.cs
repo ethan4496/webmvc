@@ -1470,18 +1470,6 @@ namespace WebMVC.Services
                     });
                 }
 
-                // Chỉ Admin được sửa ngày xuất kho, so tới phút vì ô nhập ở trang chi tiết không có giây
-                if (currentAccount.RoleId == (int)ERoleId.Admin && request.DateCompleted != null
-                    && request.DateCompleted.Value.ToString("yyyyMMddHHmm") != transportation.DateCompleted?.ToString("yyyyMMddHHmm"))
-                {
-                    histories.Add(new TransportationHistory
-                    {
-                        TransportationId = id,
-                        Content = $"{currentAccount.Username} đã đổi ngày xuất kho của đơn hàng {transportation.Barcode} từ {transportation.DateCompleted:dd/MM/yyyy HH:mm} thành {request.DateCompleted:dd/MM/yyyy HH:mm}"
-                    });
-                    transportation.DateCompleted = request.DateCompleted;
-                }
-
                 var image = transportation.UserUploadImage;
                 if (request.Images != null)
                 {

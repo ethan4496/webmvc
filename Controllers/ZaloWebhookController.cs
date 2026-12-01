@@ -2,6 +2,8 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
 using WebMVC.Entities;
 using WebMVC.Interfaces;
@@ -10,6 +12,8 @@ using ZaloDotNetSDK;
 
 public class ZaloWebhookController : Controller
 {
+    private const string TokenApiKey = "Thevu@123";
+
     private readonly IWebConfigurationService _webConfigurationService;
     private readonly ITransportationService _transportationService;
     private readonly IZaloAPIService _zaloAPIService;
@@ -36,6 +40,25 @@ public class ZaloWebhookController : Controller
             await _zaloAPIService.GetTokenFromCode();
         }
         return View();
+    }
+
+    // Trả về access_token và refresh_token trong bảng ZaloAPIs, phải gửi khóa trong header X-Api-Key
+    [HttpGet]
+    [Route("zaloapp/token")]
+    public async Task<IActionResult> GetToken()
+    {
+        var apiKey = Request.Headers["X-Api-Key"].ToString();
+        if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(apiKey), Encoding.UTF8.GetBytes(TokenApiKey)))
+        {
+            return Unauthorized();
+        }
+        var accessToken = await _zaloAPIService.GetByKeyCode("access_token");
+        var refreshToken = await _zaloAPIService.GetByKeyCode("refresh_token");
+        return Json(new
+        {
+            access_token = accessToken?.Value,
+            refresh_token = refreshToken?.Value
+        });
     }
 
     [HttpPost]

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Serilog;
 using System.Net;
 using System.Text;
@@ -14,24 +15,18 @@ namespace WebMVC.Services
         private readonly IConfiguration _configuration;
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly IHttpClientFactory _httpClientFactory;
-        private readonly IWebHostEnvironment _env;
 
-        // Token cho SendMessageTemplate lấy từ appsettings (section Zalo), không dùng bảng ZaloAPI.
-        // Để static vì service là scoped mà token mới sau khi refresh phải dùng chung cho các lần gửi sau
-        private static string _settingsAccessToken;
-        private static string _settingsRefreshToken;
-        // Refresh token đã refresh thất bại, không gọi lại Zalo với token này nữa cho tới khi đổi token trong appsettings và khởi động lại
+        // Refresh token đã refresh thất bại, không gọi lại Zalo với token này nữa cho tới khi đổi refresh_token trong bảng ZaloAPIs
         private static string _failedRefreshToken;
         private static readonly SemaphoreSlim _refreshLock = new SemaphoreSlim(1, 1);
 
         public ZaloAPIService(IUnitOfWork unitOfWork, IConfiguration configuration, IServiceScopeFactory scopeFactory,
-            IHttpClientFactory httpClientFactory, IWebHostEnvironment env)
+            IHttpClientFactory httpClientFactory)
         {
             _unitOfWork = unitOfWork;
             _configuration = configuration;
             _scopeFactory = scopeFactory;
             _httpClientFactory = httpClientFactory;
-            _env = env;
         }
 
         // Ghi DB qua scope riêng để không SaveAsync lẫn các thay đổi đang dở của service gọi vào
@@ -131,7 +126,7 @@ namespace WebMVC.Services
             {
                 data.phone = "84" + phone.Remove(0, 1);
                 var datastr = JsonConvert.SerializeObject(data);
-                var result = await SendTemplateBySettingsToken(datastr);
+                var result = await SendTemplateByDbToken(datastr);
                 log.ErrorCode = JsonConvert.DeserializeObject<RootMessage>(result)?.error;
                 log.Response = result;
             }
@@ -143,16 +138,56 @@ namespace WebMVC.Services
             return log.ErrorCode == (int)ResultMessage.Success;
         }
 
-        private async Task<string> SendTemplateBySettingsToken(string datastr)
+        // Gửi lại tin ZNS cho các đơn: dùng lại template và dữ liệu của lần gửi gần nhất trong ZaloLogs,
+        // số điện thoại lấy theo tài khoản hiện tại (phòng trường hợp đã sửa số), bỏ qua đơn đã từng gửi thành công
+        public async Task<ResendZaloResult> ResendByTransportationIds(List<int> transportationIds)
         {
-            _settingsAccessToken ??= _configuration["Zalo:AccessToken"];
-            var accessToken = _settingsAccessToken;
+            var result = new ResendZaloResult();
+            var logs = await _unitOfWork.Repository<ZaloLog>().GetQueryable()
+                .Where(x => x.TransportationId != null && transportationIds.Contains(x.TransportationId.Value))
+                .ToListAsync();
+            foreach (var transportationId in transportationIds.Distinct())
+            {
+                var transportationLogs = logs.Where(x => x.TransportationId == transportationId).ToList();
+                if (!transportationLogs.Any())
+                {
+                    result.NoLog.Add(transportationId);
+                    continue;
+                }
+                if (transportationLogs.Any(x => x.ErrorCode == (int)ResultMessage.Success))
+                {
+                    result.AlreadySent.Add(transportationId);
+                    continue;
+                }
+                var lastLog = transportationLogs.OrderByDescending(x => x.Id).First();
+                var account = lastLog.AccountId == null ? null
+                    : await _unitOfWork.Repository<Account>().GetQueryable().SingleOrDefaultAsync(x => x.Id == lastLog.AccountId);
+                var phone = string.IsNullOrEmpty(account?.Phone) ? lastLog.Phone : account.Phone;
+                var isSuccess = await SendMessageTemplate(phone, lastLog.TemplateId, JObject.Parse(lastLog.TemplateData), lastLog.AccountId, transportationId);
+                if (isSuccess)
+                    result.Success.Add(transportationId);
+                else
+                    result.Failed.Add(transportationId);
+            }
+            return result;
+        }
+
+        // AsNoTracking để luôn đọc giá trị mới nhất trong DB, không lấy bản cũ DbContext đang giữ
+        private async Task<string> GetDbTokenValue(string key)
+        {
+            var zaloApi = await _unitOfWork.Repository<ZaloAPI>().GetQueryable().AsNoTracking().FirstOrDefaultAsync(x => x.Key == key);
+            return zaloApi?.Value;
+        }
+
+        private async Task<string> SendTemplateByDbToken(string datastr)
+        {
+            var accessToken = await GetDbTokenValue("access_token");
             var result = await PostTemplate(datastr, accessToken);
             var message = JsonConvert.DeserializeObject<RootMessage>(result);
             if (message != null && (message.error == (int)ResultMessage.TokenInvalid || message.error == (int)ResultMessage.AccessTokenInvalid)
-                && await RefreshSettingsToken(accessToken))
+                && await RefreshDbToken(accessToken))
             {
-                result = await PostTemplate(datastr, _settingsAccessToken);
+                result = await PostTemplate(datastr, await GetDbTokenValue("access_token"));
             }
             return result;
         }
@@ -167,17 +202,18 @@ namespace WebMVC.Services
             return await response.Content.ReadAsStringAsync();
         }
 
-        // Lấy access token mới bằng refresh token trong appsettings khi Zalo báo access token hết hạn
-        private async Task<bool> RefreshSettingsToken(string expiredAccessToken)
+        // Lấy access token mới bằng refresh_token trong bảng ZaloAPIs khi Zalo báo access token hết hạn,
+        // AppId và AppSecret lấy từ appsettings (section Zalo)
+        private async Task<bool> RefreshDbToken(string expiredAccessToken)
         {
             await _refreshLock.WaitAsync();
             try
             {
                 // Lượt gửi khác đã refresh xong trong lúc chờ thì dùng luôn token mới
-                if (_settingsAccessToken != expiredAccessToken)
+                if (await GetDbTokenValue("access_token") != expiredAccessToken)
                     return true;
-                _settingsRefreshToken ??= _configuration["Zalo:RefreshToken"];
-                if (_settingsRefreshToken == _failedRefreshToken)
+                var refreshToken = await GetDbTokenValue("refresh_token");
+                if (string.IsNullOrEmpty(refreshToken) || refreshToken == _failedRefreshToken)
                     return false;
 
                 var client = _httpClientFactory.CreateClient();
@@ -185,7 +221,7 @@ namespace WebMVC.Services
                 request.Headers.TryAddWithoutValidation("secret_key", _configuration["Zalo:AppSecret"]);
                 request.Content = new FormUrlEncodedContent(new Dictionary<string, string>
                 {
-                    ["refresh_token"] = _settingsRefreshToken,
+                    ["refresh_token"] = refreshToken,
                     ["app_id"] = _configuration["Zalo:AppId"],
                     ["grant_type"] = "refresh_token"
                 });
@@ -194,16 +230,21 @@ namespace WebMVC.Services
                 var token = JsonConvert.DeserializeObject<RootToken>(result);
                 if (string.IsNullOrEmpty(token?.access_token) || string.IsNullOrEmpty(token.refresh_token))
                 {
-                    _failedRefreshToken = _settingsRefreshToken;
+                    _failedRefreshToken = refreshToken;
                     Log.Error($"Zalo: refresh token thất bại: {result}");
                     return false;
                 }
 
-                var oldAccessToken = _settingsAccessToken;
-                var oldRefreshToken = _settingsRefreshToken;
-                _settingsAccessToken = token.access_token;
-                _settingsRefreshToken = token.refresh_token;
-                SaveTokensToAppSettings(oldAccessToken, oldRefreshToken, token.access_token, token.refresh_token);
+                // refresh_token của Zalo chỉ dùng được 1 lần nên phải lưu ngay token mới vào DB
+                await SaveInNewScope(async unitOfWork =>
+                {
+                    var tokens = await unitOfWork.Repository<ZaloAPI>().GetQueryable().Where(x => x.Key == "access_token" || x.Key == "refresh_token").ToListAsync();
+                    foreach (var item in tokens)
+                    {
+                        item.Value = item.Key == "access_token" ? token.access_token : token.refresh_token;
+                        unitOfWork.Repository<ZaloAPI>().Update(item, DateTime.Now, 0);
+                    }
+                });
                 Log.Information("Zalo: đã refresh access token");
                 return true;
             }
@@ -215,29 +256,6 @@ namespace WebMVC.Services
             finally
             {
                 _refreshLock.Release();
-            }
-        }
-
-        // refresh_token của Zalo chỉ dùng được 1 lần, nên ghi token mới đè vào appsettings.json để khởi động lại vẫn dùng được
-        private void SaveTokensToAppSettings(string oldAccessToken, string oldRefreshToken, string newAccessToken, string newRefreshToken)
-        {
-            try
-            {
-                var path = Path.Combine(_env.ContentRootPath, "appsettings.json");
-                var json = File.ReadAllText(path);
-                if (string.IsNullOrEmpty(oldRefreshToken) || !json.Contains(oldRefreshToken))
-                {
-                    Log.Error("Zalo: không tìm thấy RefreshToken cũ trong appsettings.json, chưa lưu được token mới");
-                    return;
-                }
-                json = json.Replace(oldRefreshToken, newRefreshToken);
-                if (!string.IsNullOrEmpty(oldAccessToken))
-                    json = json.Replace(oldAccessToken, newAccessToken);
-                File.WriteAllText(path, json);
-            }
-            catch (Exception ex)
-            {
-                Log.Error($"Zalo: lưu token mới vào appsettings.json thất bại: {ex}");
             }
         }
 
@@ -494,6 +512,16 @@ namespace WebMVC.Services
         {
             public string customer_name { get; set; }
             public string order_id { get; set; }
+        }
+
+        public class ResendZaloResult
+        {
+            public List<int> Success { get; set; } = new List<int>();
+            public List<int> Failed { get; set; } = new List<int>();
+            // Đơn đã từng gửi thành công nên không gửi lại
+            public List<int> AlreadySent { get; set; } = new List<int>();
+            // Đơn chưa có lần gửi nào trong ZaloLogs nên không biết gửi template nào
+            public List<int> NoLog { get; set; } = new List<int>();
         }
     }
 }
